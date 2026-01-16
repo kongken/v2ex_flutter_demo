@@ -3,47 +3,38 @@ import 'dart:convert' show json;
 import 'package:flutter_app/model/BaseResp.dart';
 
 class SiteInfoResp extends BaseResp {
-  String description;
-  String domain;
-  String slogan;
-  String title;
+  final String description;
+  final String domain;
+  final String slogan;
+  final String title;
 
-  SiteInfoResp.fromParams({
-    this.description,
-    this.domain,
-    this.slogan,
-    this.title,
-    String message,
-    String status,
-    RateLimit rateLimit,
-  }) : super.fromParams(
-            message: message, status: status, rate_limit: rateLimit);
+  SiteInfoResp({
+    required this.description,
+    required this.domain,
+    required this.slogan,
+    required this.title,
+  }) : super();
 
   factory SiteInfoResp(jsonStr) => jsonStr is String
       ? SiteInfoResp.fromJson(json.decode(jsonStr))
       : SiteInfoResp.fromJson(jsonStr);
 
-  SiteInfoResp.fromJson(jsonRes) : super.fromJson(jsonRes) {
-    try {
-      description = jsonRes['description'];
-      domain = jsonRes['domain'];
-      slogan = jsonRes['slogan'];
-      title = jsonRes['title'];
-    } catch (e) {
-      print(e);
-    }
+  factory SiteInfoResp.fromJson(dynamic jsonRes) {
+    final map = jsonRes is Map<String, dynamic>
+        ? jsonRes
+        : const <String, dynamic>{};
+    return SiteInfoResp(
+      description: map['description'] as String? ?? '',
+      domain: map['domain'] as String? ?? '',
+      slogan: map['slogan'] as String? ?? '',
+      title: map['title'] as String? ?? '',
+    );
   }
 
   @override
   String toString() {
     return super.toString() +
         '\n' +
-        '{"description": ${description != null ? '${json.encode(
-            description)}' : 'null'},"domain": ${domain != null ? '${json
-            .encode(
-            domain)}' : 'null'},"slogan": ${slogan != null ? '${json.encode(
-            slogan)}' : 'null'},"title": ${title != null
-            ? '${json.encode(title)}'
-            : 'null'}}';
+        '{"description": ${json.encode(description)},"domain": ${json.encode(domain)},"slogan": ${json.encode(slogan)},"title": ${json.encode(title)}}';
   }
 }

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_app/model/TopicsResp.dart';
 import 'package:flutter_app/network/NetworkApi.dart';
@@ -7,48 +5,39 @@ import 'package:flutter_app/ui/details/TopicDetails.dart';
 import 'package:flutter_app/utils/TimeBase.dart';
 
 class HotHomePageView extends StatefulWidget {
+  const HotHomePageView({super.key});
+
   @override
-  State<StatefulWidget> createState() => new HotHomePageViewState();
+  State<HotHomePageView> createState() => HotHomePageViewState();
 }
 
 class LatestHomePageView extends StatefulWidget {
+  const LatestHomePageView({super.key});
+
   @override
-  State<StatefulWidget> createState() => new LatestHomePageViewState();
+  State<LatestHomePageView> createState() => LatestHomePageViewState();
 }
 
-
 class HotHomePageViewState extends BaseHomePageViewState<HotHomePageView> {
-
   @override
   Future<TopicsResp> onRefresh() {
     return NetworkApi.getHotTopics();
   }
-
 }
 
 class LatestHomePageViewState extends BaseHomePageViewState<LatestHomePageView> {
-
   @override
   Future<TopicsResp> onRefresh() {
     return NetworkApi.getLatestTopics();
   }
-
 }
 
-abstract class BaseHomePageViewState<View extends StatefulWidget> extends State<View>
-    with AutomaticKeepAliveClientMixin {
-  Future<TopicsResp> data;
+abstract class BaseHomePageViewState<View extends StatefulWidget>
+    extends State<View> with AutomaticKeepAliveClientMixin {
+  late Future<TopicsResp> data;
 
   @override
   bool get wantKeepAlive => true;
-
-  Future<Null> _onRefresh(){
-    return new Future((){
-      setState(() {
-        data = onRefresh();
-      });
-    });
-  }
 
   Future<TopicsResp> onRefresh();
 
@@ -58,28 +47,38 @@ abstract class BaseHomePageViewState<View extends StatefulWidget> extends State<
     data = onRefresh();
   }
 
+  Future<void> _onRefresh() {
+    final future = onRefresh();
+    setState(() {
+      data = future;
+    });
+    return future.then((_) {});
+  }
+
   @override
   Widget build(BuildContext context) {
-    return new FutureBuilder<TopicsResp>(
+    super.build(context);
+    return FutureBuilder<TopicsResp>(
       future: data,
-      builder: (context, result) {
-        if (result.hasData) {
-          return new RefreshIndicator(
-              child: new ListView(
-                children: result.data.list.map((Topic topic) {
-                  return new TopicItemView(topic);
-                }).toList(),
-              ),
-              onRefresh: _onRefresh);
-        } else if (result.hasError) {
-          return new Center(
-            child: new Text("${result.error}"),
+      builder: (context, snapshot) {
+        if (snapshot.hasData) {
+          return RefreshIndicator(
+            onRefresh: _onRefresh,
+            child: ListView(
+              children: snapshot.data!.list.map((Topic topic) {
+                return TopicItemView(topic);
+              }).toList(),
+            ),
+          );
+        } else if (snapshot.hasError) {
+          return Center(
+            child: Text("${snapshot.error}"),
           );
         }
 
         // By default, show a loading spinner
-        return new Center(
-          child: new CircularProgressIndicator(),
+        return const Center(
+          child: CircularProgressIndicator(),
         );
       },
     );
@@ -90,50 +89,49 @@ abstract class BaseHomePageViewState<View extends StatefulWidget> extends State<
 class TopicItemView extends StatelessWidget {
   final Topic topic;
 
-  TopicItemView(this.topic);
+  const TopicItemView(this.topic, {super.key});
 
   @override
   Widget build(BuildContext context) {
-    return new GestureDetector(
+    return GestureDetector(
       onTap: () {
         Navigator.push(
           context,
-          new MaterialPageRoute(builder: (context) => new TopicDetails(topic)),
+          MaterialPageRoute(builder: (context) => TopicDetails(topic)),
         );
       },
-      child: new Card(
+      child: Card(
         color: Colors.white,
-        child: new Container(
+        child: Container(
           padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
-          child: new Container(
+          child: Container(
             padding: const EdgeInsets.all(10.0),
-            child: new Column(
+            child: Column(
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.start,
               children: <Widget>[
-                new Row(
+                Row(
                   children: <Widget>[
-                    new Container(
+                    Container(
                       width: 20.0,
                       height: 20.0,
-                      decoration: new BoxDecoration(
+                      decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        image: new DecorationImage(
+                        image: DecorationImage(
                           fit: BoxFit.fill,
-                          image: new NetworkImage(
-                              'https:' + topic.member.avatar_large),
+                          image: NetworkImage(
+                            'https:${topic.member.avatar_large}',
+                          ),
                         ),
                       ),
                     ),
-                    new Padding(
+                    Padding(
                       padding: const EdgeInsets.only(left: 5.0),
-                      child: new Text(
-                        topic.member.username +
-                            ' · ' +
-                            new TimeBase(topic.last_modified).getShowTime(),
+                      child: Text(
+                        '${topic.member.username} · ${TimeBase(topic.last_modified).getShowTime()}',
                         textAlign: TextAlign.left,
                         maxLines: 1,
-                        style: new TextStyle(
+                        style: TextStyle(
                           fontSize: 11.0,
                           color: Colors.grey[700],
                         ),
@@ -141,33 +139,31 @@ class TopicItemView extends StatelessWidget {
                     ),
                   ],
                 ),
-                new Container(
+                Container(
                   width: 400.0,
                   padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
-                  child: new Text(
+                  child: Text(
                     topic.title,
                     maxLines: 1,
                     textAlign: TextAlign.left,
-                    style: new TextStyle(fontSize: 14.0, color: Colors.black),
+                    style: const TextStyle(fontSize: 14.0, color: Colors.black),
                   ),
                 ),
-                new Container(
+                Container(
                   width: 400.0,
-                  child: new Text(
+                  child: Text(
                     topic.content,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
-                    style:
-                        new TextStyle(fontSize: 12.0, color: Colors.grey[800]),
+                    style: TextStyle(fontSize: 12.0, color: Colors.grey[800]),
                   ),
                 ),
-                new Container(
+                Container(
                   padding: const EdgeInsets.only(top: 5.0),
                   width: 400.0,
-                  child: new Text(
-                    topic.replies.toString() + ' 评论',
-                    style:
-                        new TextStyle(fontSize: 11.0, color: Colors.grey[700]),
+                  child: Text(
+                    '${topic.replies} 评论',
+                    style: TextStyle(fontSize: 11.0, color: Colors.grey[700]),
                   ),
                 ),
               ],

@@ -1,11 +1,11 @@
 import 'dart:convert' show json;
 
 class BaseResp {
-  String message;
-  String status;
-  RateLimit rate_limit;
+  String? message;
+  String? status;
+  RateLimit? rate_limit;
 
-  BaseResp.fromParams({this.message, this.status, this.rate_limit});
+  BaseResp({this.message, this.status, this.rate_limit});
 
   factory BaseResp(jsonStr) => jsonStr is String
       ? BaseResp.fromJson(json.decode(jsonStr))
@@ -13,9 +13,14 @@ class BaseResp {
 
   BaseResp.fromJson(jsonRes) {
     try {
-      message = jsonRes['message'];
-      status = jsonRes['status'];
-      rate_limit = new RateLimit.fromJson(jsonRes['rate_limit']);
+      if (jsonRes is Map<String, dynamic>) {
+        message = jsonRes['message'] as String?;
+        status = jsonRes['status'] as String?;
+        final rateLimitJson = jsonRes['rate_limit'];
+        rate_limit = rateLimitJson is Map<String, dynamic>
+            ? RateLimit.fromJson(rateLimitJson)
+            : null;
+      }
     } catch (e) {
       e.toString();
     }
@@ -32,17 +37,19 @@ class BaseResp {
 }
 
 class RateLimit {
-  int hourly_quota;
-  int hourly_remaining;
-  int used;
+  int? hourly_quota;
+  int? hourly_remaining;
+  int? used;
 
-  RateLimit.fromParams({this.hourly_quota, this.hourly_remaining, this.used});
+  RateLimit({this.hourly_quota, this.hourly_remaining, this.used});
 
   RateLimit.fromJson(jsonRes) {
     try {
-      hourly_quota = jsonRes['hourly_quota'];
-      hourly_remaining = jsonRes['hourly_remaining'];
-      used = jsonRes['used'];
+      if (jsonRes is Map<String, dynamic>) {
+        hourly_quota = jsonRes['hourly_quota'] as int?;
+        hourly_remaining = jsonRes['hourly_remaining'] as int?;
+        used = jsonRes['used'] as int?;
+      }
     } catch (e) {
       e.toString();
     }
