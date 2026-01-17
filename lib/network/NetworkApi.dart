@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_app/model/RepliesResp.dart';
@@ -6,16 +5,10 @@ import 'package:flutter_app/model/SiteInfoResp.dart';
 import 'package:flutter_app/model/TopicsResp.dart';
 import 'package:flutter_app/network/Constants.dart' as httpConstants;
 import 'package:http/http.dart' as http;
-import 'package:kernel/log.dart';
-//import 'package:logging/logging.dart';
-
-final Logger log1 = new Logger("dart-kernel");
 
 class NetworkApi {
-//  static Logger log = new Logger('NetworkApi');
-
-  static Future _read(String url) {
-    return http.read(url);
+  static Future<String> _read(String url) {
+    return http.read(Uri.parse(url));
   }
 
 //  response =
@@ -32,10 +25,8 @@ class NetworkApi {
 //  }
 //  ''';
 
-  static dynamic _get(String url) async {
-//    log.fine('log');
-    String response = await _read(url);
-//    log.fine('$url =>\n $response');
+  static Future<dynamic> _get(String url) async {
+    final response = await _read(url);
     print('$url =>\n $response');
     return json.decode(response.replaceAll('\r\n', '').replaceAll('\n', ''));
   }

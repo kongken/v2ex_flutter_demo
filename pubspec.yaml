@@ -1,16 +1,19 @@
 name: flutter_app
 description: A new Flutter application.
 
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
 dependencies:
   flutter:
     sdk: flutter
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
-  cupertino_icons: ^0.1.2
-  http: ^0.11.3
-  logging: ^0.11.3
-  cached_network_image: ^0.4.1
+  cupertino_icons: ^1.0.6
+  http: ^1.1.0
+  logging: ^1.2.0
+  cached_network_image: ^3.3.1
 
 dev_dependencies:
   flutter_test:

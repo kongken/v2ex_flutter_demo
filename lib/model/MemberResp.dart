@@ -1,29 +1,38 @@
 import 'dart:convert';
 
 class Member {
+  final int id;
+  final String avatar_large;
+  final String avatar_mini;
+  final String avatar_normal;
+  final String tagline;
+  final String username;
 
-  int id;
-  String avatar_large;
-  String avatar_mini;
-  String avatar_normal;
-  String tagline;
-  String username;
+  const Member({
+    required this.id,
+    required this.avatar_large,
+    required this.avatar_mini,
+    required this.avatar_normal,
+    required this.tagline,
+    required this.username,
+  });
 
-
-  Member.fromParams({this.id, this.avatar_large, this.avatar_mini, this.avatar_normal, this.tagline, this.username});
-
-  Member.fromJson(jsonRes) {
-    id = jsonRes['id'];
-    avatar_large = jsonRes['avatar_large'];
-    avatar_mini = jsonRes['avatar_mini'];
-    avatar_normal = jsonRes['avatar_normal'];
-    tagline = jsonRes['tagline'];
-    username = jsonRes['username'];
-
+  factory Member.fromJson(dynamic jsonRes) {
+    final map = jsonRes is Map<String, dynamic>
+        ? jsonRes
+        : const <String, dynamic>{};
+    return Member(
+      id: map['id'] as int? ?? 0,
+      avatar_large: map['avatar_large'] as String? ?? '',
+      avatar_mini: map['avatar_mini'] as String? ?? '',
+      avatar_normal: map['avatar_normal'] as String? ?? '',
+      tagline: map['tagline'] as String? ?? '',
+      username: map['username'] as String? ?? '',
+    );
   }
 
   @override
   String toString() {
-    return '{"id": $id,"avatar_large": ${avatar_large != null?'${json.encode(avatar_large)}':'null'},"avatar_mini": ${avatar_mini != null?'${json.encode(avatar_mini)}':'null'},"avatar_normal": ${avatar_normal != null?'${json.encode(avatar_normal)}':'null'},"tagline": ${tagline != null?'${json.encode(tagline)}':'null'},"username": ${username != null?'${json.encode(username)}':'null'}}';
+    return '{"id": $id,"avatar_large": ${json.encode(avatar_large)},"avatar_mini": ${json.encode(avatar_mini)},"avatar_normal": ${json.encode(avatar_normal)},"tagline": ${json.encode(tagline)},"username": ${json.encode(username)}}';
   }
 }

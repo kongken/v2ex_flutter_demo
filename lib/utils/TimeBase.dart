@@ -1,17 +1,10 @@
 class TimeBase {
-  int timestamp;
+  final int timestamp;
 
   TimeBase(this.timestamp);
 
-  String getShowTime({int timestamp}) {
-    int time;
-
-    if (timestamp == null) {
-      time = this.timestamp;
-    } else {
-      time = timestamp;
-    }
-
+  String getShowTime({int? timestamp}) {
+    final time = timestamp ?? this.timestamp;
     return getStandardDate(time);
   }
 

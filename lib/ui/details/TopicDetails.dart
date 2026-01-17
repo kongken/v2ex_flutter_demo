@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_app/model/RepliesResp.dart';
 import 'package:flutter_app/model/TopicsResp.dart';
@@ -8,30 +7,29 @@ import 'package:flutter_app/utils/TimeBase.dart';
 class TopicDetails extends StatelessWidget {
   final Topic topic;
 
-  TopicDetails(this.topic);
+  const TopicDetails(this.topic, {super.key});
 
   @override
   Widget build(BuildContext context) {
-    return new MaterialApp(
+    return MaterialApp(
       title: 'Topic detils',
-      theme: new ThemeData(
+      theme: ThemeData(
         primaryColor: Colors.white,
       ),
-      home: new Scaffold(
-        appBar: new AppBar(
-          title: new Text(topic.title),
-          leading: new GestureDetector(
+      home: Scaffold(
+        appBar: AppBar(
+          title: Text(topic.title),
+          leading: GestureDetector(
             onTap: () {
-              print('back');
               Navigator.pop(context);
             },
-            child: new Icon(Icons.arrow_back),
+            child: const Icon(Icons.arrow_back),
           ),
         ),
-        body: new ListView(
+        body: ListView(
           children: <Widget>[
-            new TopicContentView(topic),
-            new RepliesView(topic.id),
+            TopicContentView(topic),
+            RepliesView(topic.id),
           ],
         ),
       ),
@@ -42,71 +40,70 @@ class TopicDetails extends StatelessWidget {
 class RepliesView extends StatelessWidget {
   final int topicId;
 
-  RepliesView(this.topicId);
+  const RepliesView(this.topicId, {super.key});
 
   @override
   Widget build(BuildContext context) {
-    return new Container(
+    return Container(
       padding: const EdgeInsets.only(top: 20.0),
-      child: new FutureBuilder<RepliesResp>(
+      child: FutureBuilder<RepliesResp>(
           future: NetworkApi.getReplies(topicId),
-          builder: (context, result) {
-            if (result.hasData) {
-              return new Column(
-                children: result.data.list.map((Reply reply) {
-                  return new Container(
+          builder: (context, snapshot) {
+            if (snapshot.hasData) {
+              return Column(
+                children: snapshot.data!.list.map((Reply reply) {
+                  return Container(
                     padding: const EdgeInsets.only(
                         left: 10.0, right: 10.0, top: 10.0, bottom: 5.0),
-                    child: new Row(
+                    child: Row(
                       children: <Widget>[
-                        new Container(
+                        Container(
                           width: 40.0,
                           height: 40.0,
-                          decoration: new BoxDecoration(
+                          decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            image: new DecorationImage(
+                            image: DecorationImage(
                               fit: BoxFit.fill,
-                              image: new NetworkImage(
-                                'https:' + reply.member.avatar_large,
+                              image: NetworkImage(
+                                'https:${reply.member.avatar_large}',
                               ),
                             ),
                           ),
                         ),
-                        new Container(
+                        Container(
                           padding: const EdgeInsets.only(left: 10.0),
-                          child: new Column(
+                          child: Column(
                             children: <Widget>[
-                              new Container(
+                              Container(
                                 width: 340.0,
-                                child: new Text(
+                                child: Text(
                                   reply.member.username,
-                                  style: new TextStyle(
+                                  style: const TextStyle(
                                       fontSize: 12.0,
                                       fontWeight: FontWeight.bold),
                                 ),
                               ),
-                              new Container(
+                              Container(
                                 width: 340.0,
-                                child: new Text(
-                                  reply.content.toString(),
+                                child: Text(
+                                  reply.content,
                                   softWrap: true,
                                   overflow: TextOverflow.clip,
                                 ),
                               ),
-                              new Container(
+                              Container(
                                 width: 340.0,
                                 padding: const EdgeInsets.only(
                                     bottom: 10.0, top: 5.0),
-                                child: new Text(
-                                  new TimeBase(reply.last_modified)
-                                      .getShowTime(),
-                                  style: new TextStyle(
+                                child: Text(
+                                  TimeBase(reply.last_modified).getShowTime(),
+                                  style: const TextStyle(
                                     color: Colors.grey,
                                     fontSize: 12.0,
                                   ),
                                 ),
                               ),
-                              new Container(
+                              Container(
                                 width: 340.0,
                                 height: 0.2,
                                 color: Colors.black87,
@@ -119,99 +116,81 @@ class RepliesView extends StatelessWidget {
                   );
                 }).toList(),
               );
-//            return new Center(
-//              child: new Text("${result.error}"),
-//            );
-            } else if (result.hasError) {
-              return new Center(
-                child: new Text("${result.error}"),
+            } else if (snapshot.hasError) {
+              return Center(
+                child: Text("${snapshot.error}"),
               );
             }
 
-            return new Container(
+            return Container(
               padding: const EdgeInsets.all(10.0),
-              child: new Center(
-                child: new CircularProgressIndicator(),
+              child: const Center(
+                child: CircularProgressIndicator(),
               ),
             );
           }),
     );
-//    return new Column(
-//      children: <Widget>[
-//        new Text('text'),
-//        new Text('text'),
-//        new Text('text'),
-//        new Text('text'),
-//        new Text('text'),
-//        new Text('text'),
-//        new Text('text'),
-//        new Text('text'),
-//      ],
-//    );
   }
 }
 
 class TopicContentView extends StatelessWidget {
   final Topic topic;
 
-  TopicContentView(this.topic);
+  const TopicContentView(this.topic, {super.key});
 
   @override
   Widget build(BuildContext context) {
-    return new Column(
+    return Column(
       children: <Widget>[
-        new Container(
+        Container(
           padding: const EdgeInsets.only(
               left: 10.0, top: 10.0, bottom: 5.0, right: 10.0),
           width: 500.0,
-          child: new Text(
+          child: Text(
             topic.title,
             softWrap: true,
-            style: new TextStyle(
+            style: const TextStyle(
               color: Colors.black87,
               fontSize: 16.0,
               fontWeight: FontWeight.bold,
             ),
           ),
         ),
-        new Container(
+        Container(
           padding: const EdgeInsets.only(
               left: 10.0, top: 10.0, bottom: 10.0, right: 10.0),
-          child: new Text(
+          child: Text(
             topic.content,
             softWrap: true,
-            style: new TextStyle(color: Colors.black87, fontSize: 14.0),
+            style: const TextStyle(color: Colors.black87, fontSize: 14.0),
           ),
         ),
-        new Container(
+        Container(
           color: Colors.black,
           height: 0.2,
         ),
-        new Container(
+        Container(
           padding: const EdgeInsets.all(10.0),
-          child: new Row(
+          child: Row(
             children: <Widget>[
-              new Container(
+              Container(
                 width: 40.0,
                 height: 40.0,
-                decoration: new BoxDecoration(
+                decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  image: new DecorationImage(
+                  image: DecorationImage(
                     fit: BoxFit.fill,
-                    image:
-                        new NetworkImage('https:' + topic.member.avatar_large),
+                    image: NetworkImage('https:${topic.member.avatar_large}'),
                   ),
                 ),
               ),
-              new Padding(
+              Padding(
                 padding: const EdgeInsets.only(left: 10.0),
-                child: new Text(
-                  topic.member.username +
-                      ' · ' +
-                      new TimeBase(topic.last_modified).getShowTime(),
+                child: Text(
+                  '${topic.member.username} · ${TimeBase(topic.last_modified).getShowTime()}',
                   textAlign: TextAlign.left,
                   maxLines: 1,
-                  style: new TextStyle(
+                  style: TextStyle(
                     fontSize: 14.0,
                     color: Colors.grey[900],
                   ),
@@ -220,7 +199,7 @@ class TopicContentView extends StatelessWidget {
             ],
           ),
         ),
-        new Container(
+        Container(
           color: Colors.black,
           height: 0.2,
         ),
